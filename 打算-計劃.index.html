@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>釣魚大挑戰：打算 vs. 計劃 / 計畫 CÂU CÁ ĐẠI DƯƠNG</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for sound effects & ocean BGM -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Kai/Serif TC for Chinese, Mulish for Vietnamese -->
+    <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Font setup */
+        body {
+            font-family: 'Mulish', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            user-select: none;
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 18%, #0369a1 45%, #0c4a6e 75%, #0f172a 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+
+        .font-zh {
+            font-family: 'BiauKai', 'DFKai-SB', 'KaiTi', 'Noto Serif TC', serif;
+        }
+
+        /* Sunbeams through water */
+        .sunbeam {
+            position: fixed;
+            top: -10%;
+            width: 140px;
+            height: 110vh;
+            background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.03) 60%, transparent 100%);
+            transform: rotate(-18deg);
+            pointer-events: none;
+            z-index: 0;
+            animation: beamSway 8s ease-in-out infinite alternate;
+        }
+        @keyframes beamSway {
+            0% { transform: rotate(-20deg) translateX(-15px); opacity: 0.5; }
+            100% { transform: rotate(-14deg) translateX(20px); opacity: 0.9; }
+        }
+
+        /* Bubbles rising */
+        .bubble {
+            position: fixed;
+            bottom: -40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.7), rgba(255,255,255,0.15));
+            border: 1px solid rgba(255,255,255,0.4);
+            pointer-events: none;
+            z-index: 1;
+            animation: rise linear infinite;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) translateX(0); opacity: 0.7; }
+            50% { transform: translateY(-50vh) translateX(18px); opacity: 0.5; }
+            100% { transform: translateY(-110vh) translateX(-12px); opacity: 0; }
+        }
+
+        /* Seaweed swaying at bottom */
+        .seaweed {
+            position: fixed;
+            bottom: -8px;
+            pointer-events: none;
+            z-index: 1;
+            transform-origin: bottom center;
+            animation: sway 4.5s ease-in-out infinite alternate;
+        }
+        @keyframes sway {
+            0% { transform: rotate(-8deg); }
+            100% { transform: rotate(8deg); }
+        }
+
+        /* Boat bobbing on waves */
+        .boat-bob {
+            animation: bob 3.2s ease-in-out infinite;
+        }
+        @keyframes bob {
+            0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+            50% { transform: translateY(-8px) rotate(1.5deg); }
+        }
+
+        /* Fish swimming animations */
+        @keyframes swimRightLeft1 {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            50% { transform: translateX(26px) translateY(-10px); }
+        }
+        @keyframes swimRightLeft2 {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            50% { transform: translateX(-28px) translateY(10px); }
+        }
+        @keyframes swimRightLeft3 {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            50% { transform: translateX(20px) translateY(8px); }
+        }
+        .fish-swim-1 { animation: swimRightLeft1 4.2s ease-in-out infinite; }
+        .fish-swim-2 { animation: swimRightLeft2 4.8s ease-in-out infinite; }
+        .fish-swim-3 { animation: swimRightLeft3 3.9s ease-in-out infinite; }
+
+        .fish-btn {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+        }
+        .fish-btn:hover {
+            transform: scale(1.08);
+            filter: brightness(1.12) drop-shadow(0 0 18px rgba(255,255,255,0.45));
+        }
+
+        /* Wrong shake */
+        @keyframes fishShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20%, 60% { transform: translateX(-14px) rotate(-6deg); }
+            40%, 80% { transform: translateX(14px) rotate(6deg); }
+        }
+        .fish-shake {
+            animation: fishShake 0.45s ease-in-out !important;
+        }
+
+        /* Caught jump up */
+        @keyframes fishCaught {
+            0% { transform: scale(1) translateY(0); opacity: 1; }
+            50% { transform: scale(1.25) translateY(-180px) rotate(-15deg); opacity: 1; }
+            100% { transform: scale(0.8) translateY(-300px) rotate(-25deg); opacity: 0; }
+        }
+        .fish-caught {
+            animation: fishCaught 0.85s ease-in forwards !important;
+        }
+
+        /* Score pop */
+        @keyframes scorePop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.45); color: #fde047; text-shadow: 0 0 16px #facc15; }
+            100% { transform: scale(1); }
+        }
+        .score-pop {
+            animation: scorePop 0.45s ease-out;
+        }
+
+        /* Wooden sign popup */
+        @keyframes signPop {
+            0% { transform: translate(-50%, -40%) scale(0.5) rotate(-6deg); opacity: 0; }
+            20% { transform: translate(-50%, -50%) scale(1.08) rotate(2deg); opacity: 1; }
+            80% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-50%, -65%) scale(0.85); opacity: 0; }
+        }
+        .sign-animate {
+            animation: signPop 1.4s ease-out forwards;
+        }
+
+        /* Wood board style */
+        .wood-board {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border: 5px solid #92400e;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255,255,255,0.8);
+            color: #1e293b;
+        }
+
+        /* Firework canvas */
+        #firework-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Fishing line overlay SVG */
+        #fishing-line-svg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 40;
+        }
+
+        /* Golden fish shimmer */
+        .golden-fish svg {
+            filter: drop-shadow(0 0 18px #facc15) brightness(1.15);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.6); border-radius: 99px; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between relative p-2 sm:p-4">
+
+    <!-- Ocean Effects -->
+    <div class="sunbeam" style="left: 12%;"></div>
+    <div class="sunbeam" style="left: 42%; animation-delay: -2s;"></div>
+    <div class="sunbeam" style="left: 72%; animation-delay: -4s;"></div>
+    <div id="bubbles-container"></div>
+
+    <!-- Swaying Seaweed SVG -->
+    <svg class="seaweed left-4 w-16 h-36 opacity-60" viewBox="0 0 60 140"><path d="M30 140 Q10 100 35 70 Q50 40 20 10 Q40 40 25 75 Q5 105 30 140 Z" fill="#059669"/></svg>
+    <svg class="seaweed left-20 w-12 h-28 opacity-45" style="animation-delay: -1.5s;" viewBox="0 0 60 140"><path d="M30 140 Q50 100 25 70 Q10 40 35 10 Q20 45 35 75 Q55 105 30 140 Z" fill="#10b981"/></svg>
+    <svg class="seaweed right-6 w-16 h-40 opacity-55" style="animation-delay: -2.2s;" viewBox="0 0 60 140"><path d="M30 140 Q10 100 35 70 Q50 40 20 10 Q40 40 25 75 Q5 105 30 140 Z" fill="#047857"/></svg>
+    <svg class="seaweed right-24 w-12 h-28 opacity-40" style="animation-delay: -0.8s;" viewBox="0 0 60 140"><path d="M30 140 Q50 100 25 70 Q10 40 35 10 Q20 45 35 75 Q55 105 30 140 Z" fill="#10b981"/></svg>
+
+    <!-- Dynamic Fishing Line & Hook -->
+    <svg id="fishing-line-svg">
+        <line id="fishing-line" x1="0" y1="0" x2="0" y2="0" stroke="#fef08a" stroke-width="3.5" stroke-dasharray="6,4" opacity="0" />
+        <path id="fishing-hook" d="" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0"/>
+    </svg>
+
+    <!-- Fireworks & Splash Canvas -->
+    <canvas id="firework-canvas"></canvas>
+
+    <!-- Header -->
+    <header class="w-full max-w-5xl bg-slate-900/65 backdrop-blur-md rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-2 border-sky-300/40 shadow-xl z-20 mb-3">
+        <div class="flex items-center gap-3 min-w-0">
+            <span id="rank-icon" class="text-4xl drop-shadow">🪱</span>
+            <div class="min-w-0">
+                <h1 class="text-lg sm:text-2xl font-black text-white leading-tight font-zh">
+                    釣魚大挑戰：打算 vs. 計劃 / 計畫
+                    <span class="font-sans text-amber-300 text-xs sm:text-base font-extrabold block sm:inline sm:ml-2">CÂU CÁ ĐẠI DƯƠNG</span>
+                </h1>
+                <p id="rank-title" class="text-xs sm:text-sm text-sky-200 font-bold truncate">
+                    等級：新手釣客 • Cần thủ mới (0 pts)
+                </p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-sky-900/80 border border-sky-300/50">
+                <button id="bgm-btn" onclick="toggleBGM()" class="text-sky-100 text-xs sm:text-sm font-bold transition cursor-pointer hover:text-amber-300">
+                    🎵 音樂 OFF
+                </button>
+                <input id="bgm-volume" type="range" min="-40" max="-6" value="-20" step="1" oninput="updateBGMVolume(this.value)" title="Điều chỉnh âm lượng nhạc nền" class="w-16 sm:w-20 h-1.5 accent-amber-400 cursor-pointer">
+            </div>
+            <button onclick="openGrammarModal()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+                📚 語法理論 Lý thuyết
+            </button>
+            <button onclick="openLeaderboardModal()" class="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-500 text-white text-xs sm:text-sm font-extrabold shadow transition cursor-pointer">
+                🏆 排行榜 BXH
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Area -->
+    <main class="w-full max-w-5xl flex-1 flex flex-col items-center justify-center z-20">
+
+        <!-- START SCREEN -->
+        <section id="start-screen" class="w-full bg-slate-900/75 backdrop-blur-lg rounded-3xl p-5 sm:p-8 border-2 border-sky-300/50 shadow-2xl">
+            <div class="text-center mb-6">
+                <span class="inline-block px-4 py-1 rounded-full bg-sky-400/20 border border-sky-300 text-sky-200 text-xs font-extrabold tracking-widest mb-2">
+                    TRÒ CHƠI PHÂN BIỆT TỪ LOẠI • 華語互動釣魚遊戲
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-black text-white font-zh mb-2">
+                    準備好出海釣大魚了嗎？
+                </h2>
+                <p class="text-sky-100 text-sm sm:text-base">
+                    Chọn nhân vật, nhập tên và câu thật nhiều cá đúng trong vòng 5 phút!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <!-- Left: Name & Toggles -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-bold text-amber-300 mb-1">
+                            👤 學生姓名 / Tên học sinh:
+                        </label>
+                        <input id="player-name-input" type="text" placeholder="輸入你的名字 (VD: Minh Anh)..."
+                            class="w-full px-4 py-3 rounded-xl bg-slate-950/70 border-2 border-sky-400/60 focus:border-amber-300 focus:outline-none text-white font-bold text-base">
+                    </div>
+
+                    <div class="bg-slate-950/50 rounded-2xl p-4 space-y-3 border border-sky-400/30">
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-sm font-bold text-sky-100">顯示漢語拼音 (Hiện Pinyin)</span>
+                            <input id="pinyin-toggle" type="checkbox" checked class="w-5 h-5 accent-amber-400 cursor-pointer">
+                        </label>
+                        <label class="flex items-center justify-between cursor-pointer">
+                            <span class="text-sm font-bold text-sky-100">顯示越南語翻譯 (Hiện gợi ý dịch Việt)</span>
+                            <input id="vi-toggle" type="checkbox" checked class="w-5 h-5 accent-emerald-400 cursor-pointer">
+                        </label>
+                    </div>
+
+                    <!-- Quick Legend -->
+                    <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold">
+                        <div class="p-2 rounded-xl bg-orange-500/20 border border-orange-400 text-orange-200">
+                            <span class="font-zh text-lg block">打算</span>Dự định (nói)
+                        </div>
+                        <div class="p-2 rounded-xl bg-pink-500/20 border border-pink-400 text-pink-200">
+                            <span class="font-zh text-lg block">計劃</span>Động từ (V)
+                        </div>
+                        <div class="p-2 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-200">
+                            <span class="font-zh text-lg block">計畫</span>Danh từ (N)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: 12 Outfits & Boats -->
+                <div class="flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-sm font-bold text-sky-200">
+                            ⛵ 選擇 12 種造型與漁船 (Trang phục &amp; thuyền):
+                        </label>
+                        <div class="flex items-center gap-2 px-3 py-1 rounded-xl bg-slate-950/70 border border-amber-300/60">
+                            <span id="preview-icon" class="text-2xl">🧑‍🌾</span>
+                            <span id="preview-name" class="text-xs font-extrabold text-amber-300">傳統漁夫</span>
+                        </div>
+                    </div>
+                    <div id="avatar-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-56 overflow-y-auto p-2.5 rounded-2xl bg-slate-950/60 border-2 border-sky-400/40">
+                        <!-- JS injected -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="openGrammarModal()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-lg shadow-lg transition cursor-pointer">
+                    📚 先看語法理論 (Xem lý thuyết)
+                </button>
+                <button onclick="startGame()" class="w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-orange-500 hover:brightness-110 text-white font-black text-xl shadow-[0_0_25px_rgba(249,115,22,0.6)] transition transform hover:scale-105 active:scale-95 cursor-pointer">
+                    🎣 開始釣魚練習！(BẮT ĐẦU)
+                </button>
+            </div>
+        </section>
+
+        <!-- GAME SCREEN -->
+        <section id="game-screen" class="hidden w-full flex flex-col gap-3">
+
+            <!-- HUD -->
+            <div class="w-full bg-slate-900/70 backdrop-blur-md rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 border border-sky-300/40">
+                <div class="flex items-center gap-2">
+                    <span id="hud-avatar" class="text-3xl bg-sky-900/80 p-1.5 rounded-xl border border-amber-300">🧑‍🌾</span>
+                    <div>
+                        <p id="hud-player-name" class="text-white font-extrabold text-sm sm:text-base">勇者</p>
+                        <p id="hud-progress" class="text-sky-200 text-xs font-bold">第 1 / 15 題</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-4 sm:gap-7">
+                    <div class="text-center">
+                        <p class="text-[11px] uppercase text-sky-300 font-bold">分數 Điểm</p>
+                        <p id="hud-score" class="text-2xl sm:text-3xl font-black text-amber-300">0</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[11px] uppercase text-sky-300 font-bold">連擊 Combo</p>
+                        <p id="hud-combo" class="text-2xl sm:text-3xl font-black text-pink-400">
+                            0<span id="combo-badge" class="hidden ml-1 text-xs px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 font-black align-middle">2X</span>
+                        </p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-[11px] uppercase text-sky-300 font-bold">時間 Thời gian</p>
+                        <p id="hud-timer" class="text-2xl sm:text-3xl font-black text-sky-200">05:00</p>
+                    </div>
+                </div>
+
+                <button onclick="endGame()" class="px-3 py-1.5 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer">
+                    結束結算
+                </button>
+            </div>
+
+            <!-- Question Wooden Board & Boat Area -->
+            <div class="relative w-full flex flex-col items-center">
+                <!-- Question Board -->
+                <div class="w-full wood-board rounded-3xl p-4 sm:p-6 text-center relative z-10">
+                    <p id="question-text" class="font-zh text-2xl sm:text-4xl font-black text-slate-900 leading-relaxed mb-1">
+                        暑假快到了，你<span class="text-orange-600 underline decoration-4 underline-offset-4">＿＿＿＿</span>去哪裡玩？
+                    </p>
+                    <p id="question-pinyin" class="text-sm sm:text-lg font-bold text-sky-800 mb-2">
+                        Shǔjià kuài dào le, nǐ ________ qù nǎlǐ wán?
+                    </p>
+                    <p id="question-vi" class="text-sm sm:text-base font-bold text-emerald-800 italic mb-3">
+                        💡 Kỳ nghỉ hè sắp đến rồi, bạn dự định đi đâu chơi?
+                    </p>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button onclick="speakCurrentSentence()" class="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow cursor-pointer">
+                            🔊 聽句子 (Nghe câu)
+                        </button>
+                        <span id="hint-banner" class="hidden px-3 py-1.5 rounded-xl bg-rose-100 border border-rose-400 text-rose-700 font-bold text-xs sm:text-sm"></span>
+                    </div>
+                </div>
+
+                <!-- Fisherman & Boat SVG on surface -->
+                <div id="boat-anchor" class="boat-bob relative -mt-2 z-10 flex items-end justify-center">
+                    <div class="flex flex-col items-center">
+                        <span id="boat-fisherman" class="text-4xl -mb-2 z-10">🧑‍🌾</span>
+                        <div class="w-28 h-9 bg-gradient-to-b from-amber-700 to-amber-900 border-2 border-amber-950 rounded-b-full shadow-lg flex items-center justify-center">
+                            <span id="boat-icon" class="text-xs font-black text-amber-200 tracking-widest">⛵ FISHING</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Underwater Fish Zone (3 Distinct Fish Depths) -->
+            <div class="w-full relative min-h-[300px] sm:min-h-[340px] flex flex-col justify-around gap-4 py-3 px-1">
+
+                <!-- Fish 1: 打算 (Orange Coral) -->
+                <div class="w-full flex justify-start sm:pl-6">
+                    <button id="fish-打算" onclick="castLine('打算', this)" class="fish-btn fish-swim-1 flex items-center gap-3 cursor-pointer focus:outline-none">
+                        <div class="relative flex items-center">
+                            <svg width="260" height="106" viewBox="0 0 260 106" class="drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
+                                <!-- Tail -->
+                                <path d="M210 53 L252 18 L244 53 L252 88 Z" fill="#ea580c" stroke="#fff7ed" stroke-width="3" stroke-linejoin="round"/>
+                                <!-- Top Fin -->
+                                <path d="M90 16 Q130 -6 170 20 Z" fill="#fb923c" stroke="#fff7ed" stroke-width="2.5"/>
+                                <!-- Body -->
+                                <ellipse cx="122" cy="53" rx="102" ry="42" fill="#f97316" stroke="#fff7ed" stroke-width="3.5"/>
+                                <!-- Eye -->
+                                <circle cx="46" cy="44" r="9" fill="#ffffff"/>
+                                <circle cx="44" cy="44" r="4.5" fill="#0f172a"/>
+                                <circle cx="42" cy="42" r="1.5" fill="#ffffff"/>
+                                <!-- Text -->
+                                <text x="128" y="59" text-anchor="middle" fill="#ffffff" font-size="42" font-weight="900" class="font-zh">打算</text>
+                                <text id="pinyin-打算" x="128" y="83" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="800">dǎsuàn</text>
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Fish 2: 計劃 (Neon Pink - Verb) -->
+                <div class="w-full flex justify-center">
+                    <button id="fish-計劃" onclick="castLine('計劃', this)" class="fish-btn fish-swim-2 flex items-center gap-3 cursor-pointer focus:outline-none">
+                        <div class="relative flex items-center">
+                            <svg width="268" height="108" viewBox="0 0 268 108" class="drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
+                                <!-- Tail -->
+                                <path d="M58 54 L16 18 L24 54 L16 90 Z" fill="#be185d" stroke="#fdf2f8" stroke-width="3" stroke-linejoin="round"/>
+                                <!-- Top Fin -->
+                                <path d="M98 18 Q138 -6 178 18 Z" fill="#f472b6" stroke="#fdf2f8" stroke-width="2.5"/>
+                                <!-- Body -->
+                                <ellipse cx="146" cy="54" rx="102" ry="42" fill="#ec4899" stroke="#fdf2f8" stroke-width="3.5"/>
+                                <!-- Eye -->
+                                <circle cx="222" cy="45" r="9" fill="#ffffff"/>
+                                <circle cx="224" cy="45" r="4.5" fill="#0f172a"/>
+                                <circle cx="226" cy="43" r="1.5" fill="#ffffff"/>
+                                <!-- Text -->
+                                <text x="140" y="60" text-anchor="middle" fill="#ffffff" font-size="42" font-weight="900" class="font-zh">計劃</text>
+                                <text id="pinyin-計劃" x="140" y="84" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="800">jìhuà (動詞 V)</text>
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Fish 3: 計畫 (Emerald Green - Noun) -->
+                <div class="w-full flex justify-end sm:pr-6">
+                    <button id="fish-計畫" onclick="castLine('計畫', this)" class="fish-btn fish-swim-3 flex items-center gap-3 cursor-pointer focus:outline-none">
+                        <div class="relative flex items-center">
+                            <svg width="268" height="108" viewBox="0 0 268 108" class="drop-shadow-[0_8px_16px_rgba(0,0,0,0.45)]">
+                                <!-- Tail -->
+                                <path d="M214 54 L256 18 L248 54 L256 90 Z" fill="#047857" stroke="#ecfdf5" stroke-width="3" stroke-linejoin="round"/>
+                                <!-- Top Fin -->
+                                <path d="M90 18 Q130 -6 170 18 Z" fill="#34d399" stroke="#ecfdf5" stroke-width="2.5"/>
+                                <!-- Body -->
+                                <ellipse cx="122" cy="54" rx="102" ry="42" fill="#10b981" stroke="#ecfdf5" stroke-width="3.5"/>
+                                <!-- Eye -->
+                                <circle cx="46" cy="45" r="9" fill="#ffffff"/>
+                                <circle cx="44" cy="45" r="4.5" fill="#0f172a"/>
+                                <circle cx="42" cy="43" r="1.5" fill="#ffffff"/>
+                                <!-- Text -->
+                                <text x="128" y="60" text-anchor="middle" fill="#ffffff" font-size="42" font-weight="900" class="font-zh">計畫</text>
+                                <text id="pinyin-計畫" x="128" y="84" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="800">jìhuà (名詞 N)</text>
+                            </svg>
+                        </div>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Next Question Button (Shown after correct answer) -->
+            <div id="next-bar" class="hidden w-full bg-emerald-950/90 border-2 border-emerald-400 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
+                <div>
+                    <p id="explain-vi" class="text-emerald-200 font-bold text-sm sm:text-base"></p>
+                    <p id="explain-note" class="text-amber-300 font-semibold text-xs sm:text-sm mt-0.5"></p>
+                </div>
+                <button onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-base shadow-lg shrink-0 cursor-pointer">
+                    下一題 ➡️ Câu tiếp
+                </button>
+            </div>
+        </section>
+
+        <!-- RESULT & PODIUM SCREEN -->
+        <section id="result-screen" class="hidden w-full bg-slate-900/80 backdrop-blur-lg rounded-3xl p-6 sm:p-8 border-2 border-amber-400 text-center shadow-2xl">
+            <h2 class="text-3xl sm:text-4xl font-black text-amber-300 mb-2 font-zh">
+                🎉 釣魚大挑戰結束！ LỄ TRAO HUY CHƯƠNG
+            </h2>
+            <p class="text-sky-100 mb-6 text-lg">
+                恭喜 <span id="result-name" class="text-white font-black"></span> 獲得 <span id="result-score" class="text-amber-300 font-black text-3xl">0</span> 分！
+            </p>
+            <div id="podium-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6"></div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="resetToStart()" class="px-8 py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-lg transition cursor-pointer">
+                    🔄 再玩一次 (Chơi lại)
+                </button>
+                <button onclick="openLeaderboardModal()" class="px-8 py-3 rounded-2xl bg-slate-800 border-2 border-pink-500 text-pink-300 font-black text-lg hover:bg-slate-700 transition cursor-pointer">
+                    🏆 查看完整排行榜
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Wooden Praise Sign Popup -->
+    <div id="feedback-sign" class="hidden fixed top-1/2 left-1/2 z-50 pointer-events-none">
+        <div class="wood-board rounded-2xl px-8 py-4 text-center border-4 border-amber-500 shadow-2xl">
+            <p id="sign-zh" class="font-zh text-3xl sm:text-4xl font-black text-orange-600">太棒了！</p>
+            <p id="sign-vi" class="text-lg font-extrabold text-emerald-700">Chuẩn luôn!</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-5xl text-center py-3 mt-2 z-10">
+        <p class="text-xs text-white/50 tracking-wider">阮欣妤與AI協助</p>
+    </footer>
+
+    <!-- Grammar Modal (Theory) -->
+    <div id="grammar-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+        <div class="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-slate-900 rounded-3xl p-5 sm:p-7 border-2 border-amber-400 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                <h3 class="text-xl sm:text-2xl font-black text-amber-300 font-zh">
+                    📚 語法理論：打算 vs. 計劃 / 計畫
+                </h3>
+                <button onclick="closeGrammarModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-rose-600 text-white font-bold cursor-pointer">✕</button>
+            </div>
+
+            <div class="space-y-4 text-sm sm:text-base text-slate-200 mb-6">
+                <!-- Part 1 -->
+                <div class="p-4 rounded-2xl bg-slate-800/80 border border-sky-400/40">
+                    <h4 class="font-black text-sky-300 text-lg mb-2">1. Phân biệt ý nghĩa &amp; sắc thái: 「打算」 vs. 「計劃 / 計畫」</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-orange-500/15 border border-orange-400/60">
+                            <p class="font-zh text-2xl font-black text-orange-300">打算 (dǎsuàn)</p>
+                            <p class="font-bold text-white mb-1">Dự định (mới nghĩ trong đầu)</p>
+                            <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1 text-slate-200">
+                                <li>Mới chỉ là ý muốn, chưa có lịch trình hay bước làm cụ thể, dễ thay đổi.</li>
+                                <li>Dùng nhiều trong khẩu ngữ hằng ngày.</li>
+                                <li>Ví dụ: <span class="font-zh text-amber-200">週末我打算在家看電視。</span><br>(Cuối tuần tôi dự định ở nhà xem TV.)</li>
+                            </ul>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/60">
+                            <p class="font-zh text-2xl font-black text-emerald-300">計劃 / 計畫 (jìhuà)</p>
+                            <p class="font-bold text-white mb-1">Kế hoạch (đã sắp xếp rõ ràng)</p>
+                            <ul class="list-disc pl-5 text-xs sm:text-sm space-y-1 text-slate-200">
+                                <li>Đã suy nghĩ kỹ, chia thành từng bước, có thời gian cụ thể.</li>
+                                <li>Dùng trong học tập, công việc, du lịch đường dài.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Part 2 -->
+                <div class="p-4 rounded-2xl bg-slate-800/80 border border-pink-400/40">
+                    <h4 class="font-black text-pink-300 text-lg mb-2">2. Quy chuẩn viết chữ của Bộ Giáo dục Đài Loan (教育部國語辭典)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="p-3 rounded-xl bg-pink-500/15 border border-pink-400/60">
+                            <p class="font-zh text-2xl font-black text-pink-300">計劃 (Động từ - V)</p>
+                            <p class="text-xs sm:text-sm mt-1">Hành động lên kế hoạch, sắp xếp.</p>
+                            <p class="text-xs sm:text-sm mt-1 text-amber-200"><b>Dấu hiệu:</b> Đứng trước động từ hoặc tân ngữ (Ví dụ: 計劃旅行、計劃怎麼去).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/60">
+                            <p class="font-zh text-2xl font-black text-emerald-300">計畫 (Danh từ - N)</p>
+                            <p class="text-xs sm:text-sm mt-1">Bản kế hoạch, dự án đã thành hình.</p>
+                            <p class="text-xs sm:text-sm mt-1 text-amber-200"><b>Dấu hiệu:</b> Đứng sau lượng từ hoặc định ngữ như 一個 / 這個 / 我們的 / 旅遊 / 學習 (Ví dụ: 旅遊計畫、學習計畫).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="closeGrammarModal(); startGame();" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-lg shadow-lg hover:scale-105 transition cursor-pointer">
+                    🚀 開始釣魚練習！(Bắt đầu ngay)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaderboard Modal -->
+    <div id="leaderboard-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6">
+        <div class="w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-slate-900 rounded-3xl p-5 sm:p-7 border-2 border-pink-500">
+            <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+                <h3 class="text-xl sm:text-2xl font-black text-pink-400">
+                    🏆 課堂排行榜 • BẢNG XẾP HẠNG
+                </h3>
+                <button onclick="closeLeaderboardModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-rose-600 text-white font-bold cursor-pointer">✕</button>
+            </div>
+            <div id="leaderboard-list" class="space-y-2 mb-5"></div>
+            <div class="flex justify-between items-center">
+                <button onclick="clearLeaderboard()" class="text-xs text-slate-400 hover:text-rose-400 underline cursor-pointer">清除紀錄 (Xóa BXH)</button>
+                <button onclick="closeLeaderboardModal()" class="px-5 py-2 rounded-xl bg-slate-800 text-white font-bold cursor-pointer">關閉 Đóng</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 15 Questions Bank ---
+        const QUESTIONS = [
+            { text: "暑假快到了，你＿＿＿＿去哪裡玩？", pinyin: "Shǔjià kuài dào le, nǐ ________ qù nǎlǐ wán?", answer: "打算", vi: "Kỳ nghỉ hè sắp đến rồi, bạn dự định đi đâu chơi?", note: "Hỏi ý định chung chung, chưa cụ thể, văn nói." },
+            { text: "為了去台南旅行，我們花了一個禮拜的時間＿＿＿＿每天的行程。", pinyin: "Wèile qù Táinán lǚxíng, wǒmen huā le yí ge lǐbài de shíjiān ________ měitiān de xíngchéng.", answer: "計劃", vi: "Để đi du lịch Đài Nam, chúng tôi đã dành một tuần để lên kế hoạch cho lịch trình mỗi ngày.", note: "Động từ: hành động lên kế hoạch chi tiết cho lịch trình." },
+            { text: "老師請我們寫一個這學期的學習＿＿＿＿。", pinyin: "Lǎoshī qǐng wǒmen xiě yí ge zhè xuéqī de xuéxí ________.", answer: "計畫", vi: "Thầy/cô giáo bảo chúng tôi viết một bản kế hoạch học tập cho học kỳ này.", note: "Danh từ: đứng sau lượng từ '一個' và định ngữ '學習'." },
+            { text: "我本來＿＿＿＿今天去圖書館看書，可是下雨了，所以沒去。", pinyin: "Wǒ běnlái ________ jīntiān qù túshūguǎn kànshū, kěshì xiàyǔ le, suǒyǐ méi qù.", answer: "打算", vi: "Vốn dĩ hôm nay tôi dự định đi thư viện đọc sách, nhưng trời mưa nên không đi nữa.", note: "Ý định ban đầu dễ thay đổi do thời tiết." },
+            { text: "這個新的旅遊＿＿＿＿看起來很棒，我們下個月就出發吧！", pinyin: "Zhè ge xīn de lǚyóu ________ kàn qǐlái hěn bàng, wǒmen xià ge yuè jiù chūfā ba!", answer: "計畫", vi: "Bản kế hoạch du lịch mới này trông rất tuyệt, tháng sau chúng ta xuất phát nhé!", note: "Danh từ: đứng sau '這個新的旅遊'." },
+            { text: "大學畢業以後，你有什麼＿＿＿＿？要先找工作嗎？", pinyin: "Dàxué bìyè yǐhòu, nǐ yǒu shénme ________? Yào xiān zhǎo gōngzuò ma?", answer: "打算", vi: "Sau khi tốt nghiệp đại học, bạn có dự tính gì không? Định đi tìm việc trước à?", note: "Cụm từ cố định trong khẩu ngữ: 有什麼打算." },
+            { text: "他們公司正在＿＿＿＿明年去國外開會的事情。", pinyin: "Tāmen gōngsī zhèngzài ________ míngnián qù guówài kāihuì de shìqíng.", answer: "計劃", vi: "Công ty của họ đang lên kế hoạch cho việc đi nước ngoài họp vào năm sau.", note: "Động từ: đứng sau '正在', chỉ hành động đang lên kế hoạch." },
+            { text: "你想考好中文考試，就應該先做一個複習＿＿＿＿。", pinyin: "Nǐ xiǎng kǎo hǎo Zhōngwén kǎoshì, jiù yīnggāi xiān zuò yí ge fùxí ________.", answer: "計畫", vi: "Bạn muốn thi tốt kỳ thi tiếng Trung thì nên làm trước một kế hoạch ôn tập.", note: "Danh từ: đứng sau động từ '做' và lượng từ '一個'." },
+            { text: "他做事總是很快，從來不先＿＿＿＿，所以常常忘東忘西。", pinyin: "Tā zuòshì zǒngshì hěn kuài, cónglái bù xiān ________, suǒyǐ chángcháng wàngdōng-wàngxī.", answer: "計劃", vi: "Anh ấy làm việc lúc nào cũng vội vàng, chẳng bao giờ lên kế hoạch trước, nên thường xuyên quên trước quên sau.", note: "Động từ: chỉ hành động sắp xếp, tính toán trước khi làm." },
+            { text: "聽說王先生＿＿＿＿明年搬到高雄去住。", pinyin: "Tīngshuō Wáng xiānsheng ________ míngnián bān dào Gāoxióng qù zhù.", answer: "打算", vi: "Nghe nói ông Vương dự định năm sau chuyển đến Cao Hùng sống.", note: "Dự định cá nhân mang tính thông tin nghe nói." },
+            { text: "王小姐的工作＿＿＿＿寫得很清楚，老闆非常滿意。", pinyin: "Wáng xiǎojiě de gōngzuò ________ xiě de hěn qīngchǔ, lǎobǎn fēicháng mǎnyì.", answer: "計畫", vi: "Bản kế hoạch công việc của cô Vương viết rất rõ ràng, sếp vô cùng hài lòng.", note: "Danh từ: đứng sau '王小姐的工作'." },
+            { text: "這個週末我沒什麼特別的＿＿＿＿，大概就在家休息吧。", pinyin: "Zhè ge zhōumò wǒ méi shénme tèbié de ________, dàgài jiù zài jiā xiūxí ba.", answer: "打算", vi: "Cuối tuần này tôi không có dự định gì đặc biệt, chắc là ở nhà nghỉ ngơi thôi.", note: "Khẩu ngữ: 沒什麼特別的打算." },
+            { text: "他們＿＿＿＿明年春天結婚，現在已經在看房子了。", pinyin: "Tāmen ________ míngnián chūntiān jiéhūn, xiànzài yǐjīng zài kàn fángzi le.", answer: "計劃", vi: "Họ lên kế hoạch mùa xuân năm sau kết hôn, hiện tại đã bắt đầu đi xem nhà rồi.", note: "Động từ: đã có bước hành động cụ thể là đi xem nhà." },
+            { text: "因為錢不夠，我們只好停止這個買房子的＿＿＿＿。", pinyin: "Yīnwèi qián bú gòu, wǒmen zhǐhǎo tíngzhǐ zhè ge mǎi fángzi de ________.", answer: "計畫", vi: "Vì không đủ tiền nên chúng tôi đành phải dừng kế hoạch mua nhà này lại.", note: "Danh từ: đứng sau '這個買房子的'." },
+            { text: "這件事這麼難，你＿＿＿＿怎麼做？", pinyin: "Zhè jiàn shì zhème nán, nǐ ________ zěnme zuò?", answer: "打算", vi: "Việc này khó như vậy, bạn tính làm thế nào?", note: "Hỏi ý định, hướng giải quyết: 你打算怎麼做？" }
+        ];
+
+        // --- 12 Outfits & Boats ---
+        const OUTFITS = [
+            { icon: "🧑‍🌾", name: "傳統漁夫", boat: "木頭小船" },
+            { icon: "🏴‍☠️", name: "海賊船長", boat: "黑珍珠號" },
+            { icon: "🤿", name: "深海潛水員", boat: "潛水艇" },
+            { icon: "🧑‍✈️", name: "海軍艦長", boat: "巡洋艦" },
+            { icon: "🧜", name: "人魚王子", boat: "貝殼舟" },
+            { icon: "👑", name: "海龍王", boat: "黃金船" },
+            { icon: "🥷", name: "水上忍者", boat: "竹筏" },
+            { icon: "🤖", name: "機甲釣手", boat: "鈦合金艇" },
+            { icon: "🚀", name: "星際漁夫", boat: "飛碟船" },
+            { icon: "🧙", name: "海洋法師", boat: "魔法舟" },
+            { icon: "🦈", name: "馴鯊高手", boat: "鯊魚艇" },
+            { icon: "🦸", name: "波濤英雄", boat: "極速快艇" }
+        ];
+
+        const PRAISES = [
+            { zh: "太棒了！", vi: "Chuẩn luôn!" },
+            { zh: "釣到大魚啦！", vi: "Câu được cá lớn rồi!" },
+            { zh: "沒錯！", vi: "Đúng rồi!" },
+            { zh: "太神啦！", vi: "Cao thủ quá!" }
+        ];
+
+        // --- State ---
+        let selectedOutfit = 0;
+        let deck = [];
+        let currentQ = null;
+        let qIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let timerSec = 300;
+        let timerInterval = null;
+        let isPlaying = false;
+        let isAnimating = false;
+        let bgmPlaying = false;
+        let bgmLoop = null;
+        let leaderboard = JSON.parse(localStorage.getItem('fishing_game_lb') || '[]');
+
+        // --- Bubbles generator ---
+        function initBubbles() {
+            const container = document.getElementById('bubbles-container');
+            for (let i = 0; i < 16; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                const size = 10 + Math.random() * 24;
+                b.style.width = `${size}px`;
+                b.style.height = `${size}px`;
+                b.style.left = `${Math.random() * 100}%`;
+                b.style.animationDuration = `${7 + Math.random() * 10}s`;
+                b.style.animationDelay = `${-Math.random() * 12}s`;
+                container.appendChild(b);
+            }
+        }
+
+        // --- Avatar selector ---
+        function initAvatars() {
+            const grid = document.getElementById('avatar-grid');
+            grid.innerHTML = '';
+            document.getElementById('preview-icon').textContent = OUTFITS[selectedOutfit].icon;
+            document.getElementById('preview-name').textContent = OUTFITS[selectedOutfit].name;
+            OUTFITS.forEach((o, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `flex flex-col items-center p-2 rounded-xl border-2 transition cursor-pointer ${
+                    idx === selectedOutfit
+                        ? 'border-amber-300 bg-amber-400/25 scale-105'
+                        : 'border-slate-700 bg-slate-800/70 hover:border-sky-300'
+                }`;
+                btn.innerHTML = `<span class="text-2xl">${o.icon}</span><span class="text-[10px] font-bold text-slate-200 truncate w-full text-center mt-1">${o.name}</span>`;
+                btn.onclick = () => {
+                    selectedOutfit = idx;
+                    initAvatars();
+                    playSplashSound();
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        // --- Tone.js Audio ---
+        const sfx = new Tone.PolySynth(Tone.Synth).toDestination();
+        sfx.volume.value = -8;
+        const bgmSynth = new Tone.Synth({
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.04, decay: 0.16, sustain: 0.18, release: 0.35 }
+        }).toDestination();
+        bgmSynth.volume.value = -20;
+        const bassSynth = new Tone.Synth({
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.03, decay: 0.2, sustain: 0.2, release: 0.3 }
+        }).toDestination();
+        bassSynth.volume.value = -22;
+
+        function playSplashSound() {
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                sfx.triggerAttackRelease("G4", "32n");
+            } catch (e) {}
+        }
+        function playCorrectSound(c) {
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const scale = ["C5", "D5", "E5", "G5", "A5", "C6"];
+                sfx.triggerAttackRelease(scale[Math.min(c, scale.length - 1)], "16n");
+                setTimeout(() => sfx.triggerAttackRelease("C6", "16n"), 90);
+            } catch (e) {}
+        }
+        function playWrongSound() {
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                sfx.triggerAttackRelease("B2", "8n");
+            } catch (e) {}
+        }
+        function startBGM() {
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                if (bgmLoop) { Tone.Transport.start(); bgmPlaying = true; document.getElementById('bgm-btn').textContent = '🎵 音樂 ON'; return; }
+                const melody = [
+                    "C5", "E5", "G5", "E5", "A5", "G5", "E5", "D5",
+                    "F5", "A5", "C6", "A5", "G5", "E5", "D5", "G4"
+                ];
+                const bass = ["C3", "C3", "A2", "A2", "F2", "F2", "G2", "G2"];
+                let i = 0;
+                bgmLoop = new Tone.Loop(time => {
+                    bgmSynth.triggerAttackRelease(melody[i % melody.length], "8n", time);
+                    if (i % 2 === 0) {
+                        bassSynth.triggerAttackRelease(bass[(i / 2) % bass.length], "4n", time);
+                    }
+                    i++;
+                }, "8n").start(0);
+                Tone.Transport.bpm.value = 118;
+                Tone.Transport.start();
+                bgmPlaying = true;
+                document.getElementById('bgm-btn').textContent = '🎵 音樂 ON';
+            } catch (e) {}
+        }
+        function toggleBGM() {
+            if (!bgmPlaying) startBGM();
+            else { Tone.Transport.pause(); bgmPlaying = false; document.getElementById('bgm-btn').textContent = '🔇 音樂 OFF'; }
+        }
+        function updateBGMVolume(val) {
+            const v = parseFloat(val);
+            bgmSynth.volume.value = v;
+            bassSynth.volume.value = v - 2;
+        }
+
+        // --- Speech Synthesis (zh-TW) ---
+        function speakCurrentSentence() {
+            if (!currentQ || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const fullText = currentQ.text.replace('＿＿＿＿', currentQ.answer);
+            const u = new SpeechSynthesisUtterance(fullText);
+            u.lang = 'zh-TW';
+            u.rate = 0.88;
+            window.speechSynthesis.speak(u);
+        }
+
+        // --- Rank Progression ---
+        function updateRank() {
+            let icon = '🪱', zh = '新手釣客', vi = 'Cần thủ mới';
+            if (score >= 220) { icon = '🐋'; zh = '深海傳說'; vi = 'Huyền thoại biển sâu'; }
+            else if (score >= 130) { icon = '🐬'; zh = '海洋達人'; vi = 'Cao thủ đại dương'; }
+            else if (score >= 60) { icon = '🐟'; zh = '捕魚小能手'; vi = 'Ngư dân tài ba'; }
+            document.getElementById('rank-icon').textContent = icon;
+            document.getElementById('rank-title').textContent = `等級：${zh} • ${vi} (${score} pts)`;
+        }
+
+        // --- Start / Flow ---
+        function startGame() {
+            startBGM();
+            const name = document.getElementById('player-name-input').value.trim() || '勇者 (Học sinh)';
+            const outfit = OUTFITS[selectedOutfit];
+
+            document.getElementById('hud-avatar').textContent = outfit.icon;
+            document.getElementById('hud-player-name').textContent = name;
+            document.getElementById('boat-fisherman').textContent = outfit.icon;
+            document.getElementById('boat-icon').textContent = outfit.boat;
+
+            score = 0;
+            combo = 0;
+            qIndex = 0;
+            timerSec = 300;
+            isPlaying = true;
+            isAnimating = false;
+            deck = [...QUESTIONS].sort(() => Math.random() - 0.5);
+
+            document.getElementById('hud-score').textContent = '0';
+            document.getElementById('hud-combo').innerHTML = `0<span id="combo-badge" class="hidden ml-1 text-xs px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 font-black align-middle">2X</span>`;
+            updateRank();
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            // Toggle pinyin on fish
+            const showPinyin = document.getElementById('pinyin-toggle').checked;
+            ['打算', '計劃', '計畫'].forEach(w => {
+                const el = document.getElementById(`pinyin-${w}`);
+                if (el) el.style.display = showPinyin ? 'block' : 'none';
+            });
+
+            clearInterval(timerInterval);
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                timerSec--;
+                updateTimerUI();
+                if (timerSec <= 0) endGame();
+            }, 1000);
+
+            loadQuestion();
+        }
+
+        function updateTimerUI() {
+            const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+            const s = String(timerSec % 60).padStart(2, '0');
+            document.getElementById('hud-timer').textContent = `${m}:${s}`;
+        }
+
+        function loadQuestion() {
+            if (qIndex >= deck.length) {
+                endGame();
+                return;
+            }
+            isAnimating = false;
+            currentQ = deck[qIndex];
+            document.getElementById('hud-progress').textContent = `第 ${qIndex + 1} / ${deck.length} 題`;
+            document.getElementById('question-text').innerHTML = currentQ.text.replace('＿＿＿＿', `<span class="text-orange-600 underline decoration-4 underline-offset-4">＿＿＿＿</span>`);
+
+            const showPinyin = document.getElementById('pinyin-toggle').checked;
+            const showVi = document.getElementById('vi-toggle').checked;
+            document.getElementById('question-pinyin').textContent = currentQ.pinyin;
+            document.getElementById('question-pinyin').classList.toggle('hidden', !showPinyin);
+            document.getElementById('question-vi').textContent = `💡 ${currentQ.vi}`;
+            document.getElementById('question-vi').classList.toggle('hidden', !showVi);
+
+            document.getElementById('hint-banner').classList.add('hidden');
+            document.getElementById('next-bar').classList.add('hidden');
+
+            // Reset fish visuals
+            ['打算', '計劃', '計畫'].forEach(w => {
+                const btn = document.getElementById(`fish-${w}`);
+                btn.classList.remove('fish-caught', 'fish-shake', 'golden-fish');
+                if (combo >= 3) btn.classList.add('golden-fish');
+            });
+        }
+
+        // --- Cast Fishing Line Animation ---
+        function drawLineToFish(fishBtn, callback) {
+            const boatRect = document.getElementById('boat-anchor').getBoundingClientRect();
+            const fishRect = fishBtn.getBoundingClientRect();
+
+            const x1 = boatRect.left + boatRect.width / 2;
+            const y1 = boatRect.top + 30;
+            const x2 = fishRect.left + fishRect.width / 2;
+            const y2 = fishRect.top + fishRect.height / 2;
+
+            const line = document.getElementById('fishing-line');
+            const hook = document.getElementById('fishing-hook');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.setAttribute('opacity', '1');
+
+            hook.setAttribute('d', `M ${x2} ${y2 - 6} L ${x2} ${y2 + 6} A 6 6 0 1 1 ${x2 - 12} ${y2 + 6}`);
+            hook.setAttribute('opacity', '1');
+
+            setTimeout(() => {
+                callback();
+                setTimeout(() => {
+                    line.setAttribute('opacity', '0');
+                    hook.setAttribute('opacity', '0');
+                }, 420);
+            }, 220);
+        }
+
+        function castLine(choice, btnEl) {
+            if (!isPlaying || isAnimating) return;
+            isAnimating = true;
+            playSplashSound();
+
+            drawLineToFish(btnEl, () => {
+                if (choice === currentQ.answer) {
+                    combo++;
+                    const mult = combo >= 3 ? 2 : 1;
+                    score += 10 * mult;
+
+                    const scoreEl = document.getElementById('hud-score');
+                    scoreEl.textContent = score;
+                    scoreEl.classList.remove('score-pop');
+                    void scoreEl.offsetWidth;
+                    scoreEl.classList.add('score-pop');
+
+                    document.getElementById('hud-combo').innerHTML = `${combo}<span id="combo-badge" class="${combo >= 3 ? '' : 'hidden'} ml-1 text-xs px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 font-black align-middle">2X</span>`;
+                    updateRank();
+                    playCorrectSound(combo);
+                    btnEl.classList.add('fish-caught');
+
+                    // Fill blank
+                    document.getElementById('question-text').innerHTML = currentQ.text.replace('＿＿＿＿', `<span class="text-emerald-600 underline decoration-4 underline-offset-4">${currentQ.answer}</span>`);
+
+                    // Show praise sign & fireworks
+                    showPraiseSign();
+                    const rect = btnEl.getBoundingClientRect();
+                    launchFirework(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                    // Show explanation bar
+                    document.getElementById('explain-vi').textContent = `✅ ${currentQ.vi}`;
+                    document.getElementById('explain-note').textContent = `📝 ${currentQ.note}`;
+                    document.getElementById('next-bar').classList.remove('hidden');
+                } else {
+                    combo = 0;
+                    document.getElementById('hud-combo').innerHTML = `0<span id="combo-badge" class="hidden ml-1 text-xs px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 font-black align-middle">2X</span>`;
+                    ['打算', '計劃', '計畫'].forEach(w => document.getElementById(`fish-${w}`).classList.remove('golden-fish'));
+                    playWrongSound();
+                    btnEl.classList.add('fish-shake');
+                    const hint = document.getElementById('hint-banner');
+                    hint.textContent = `Gợi ý: ${currentQ.note}`;
+                    hint.classList.remove('hidden');
+                    setTimeout(() => {
+                        btnEl.classList.remove('fish-shake');
+                        isAnimating = false;
+                    }, 480);
+                }
+            });
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            loadQuestion();
+        }
+
+        function showPraiseSign() {
+            const p = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+            document.getElementById('sign-zh').textContent = p.zh;
+            document.getElementById('sign-vi').textContent = p.vi;
+            const sign = document.getElementById('feedback-sign');
+            sign.classList.remove('hidden', 'sign-animate');
+            void sign.offsetWidth;
+            sign.classList.add('sign-animate');
+            setTimeout(() => sign.classList.add('hidden'), 1400);
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timerInterval);
+
+            const name = document.getElementById('hud-player-name').textContent;
+            const outfit = OUTFITS[selectedOutfit];
+            leaderboard.push({ name, icon: outfit.icon, outfitName: outfit.name, score });
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 20);
+            localStorage.setItem('fishing_game_lb', JSON.stringify(leaderboard));
+
+            document.getElementById('result-name').textContent = name;
+            document.getElementById('result-score').textContent = score;
+
+            const podium = document.getElementById('podium-grid');
+            const medals = ['🥇 TOP 1', '🥈 TOP 2', '🥉 TOP 3'];
+            const styles = ['border-amber-300 bg-amber-400/20', 'border-slate-300 bg-slate-300/15', 'border-orange-500 bg-orange-500/20'];
+            podium.innerHTML = leaderboard.slice(0, 3).map((e, i) => `
+                <div class="p-4 rounded-2xl border-2 ${styles[i]} flex flex-col items-center">
+                    <span class="font-black text-white text-sm mb-1">${medals[i]}</span>
+                    <span class="text-5xl my-1">${e.icon}</span>
+                    <span class="font-black text-white text-lg">${e.name}</span>
+                    <span class="text-xs text-sky-200">${e.outfitName}</span>
+                    <span class="font-black text-2xl text-amber-300 mt-1">${e.score} pts</span>
+                </div>
+            `).join('');
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => launchFirework(window.innerWidth * (0.2 + Math.random() * 0.6), window.innerHeight * (0.2 + Math.random() * 0.35)), i * 320);
+            }
+        }
+
+        function resetToStart() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        // --- Modals ---
+        function openGrammarModal() { document.getElementById('grammar-modal').classList.remove('hidden'); }
+        function closeGrammarModal() { document.getElementById('grammar-modal').classList.add('hidden'); }
+        function openLeaderboardModal() {
+            const list = document.getElementById('leaderboard-list');
+            list.innerHTML = leaderboard.length === 0
+                ? `<p class="text-center text-slate-400 py-6">Chưa có kỷ lục nào. Hãy là người đầu tiên nhé!</p>`
+                : leaderboard.map((e, i) => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-slate-800 border border-slate-700">
+                        <div class="flex items-center gap-3">
+                            <span class="font-black text-sky-300 w-7">#${i + 1}</span>
+                            <span class="text-2xl">${e.icon}</span>
+                            <div>
+                                <p class="font-bold text-white">${e.name}</p>
+                                <p class="text-xs text-slate-400">${e.outfitName}</p>
+                            </div>
+                        </div>
+                        <span class="font-black text-amber-300 text-xl">${e.score} pts</span>
+                    </div>
+                `).join('');
+            document.getElementById('leaderboard-modal').classList.remove('hidden');
+        }
+        function closeLeaderboardModal() { document.getElementById('leaderboard-modal').classList.add('hidden'); }
+        function clearLeaderboard() {
+            leaderboard = [];
+            localStorage.removeItem('fishing_game_lb');
+            openLeaderboardModal();
+        }
+
+        // --- Fireworks Canvas ---
+        const canvas = document.getElementById('firework-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function launchFirework(x, y) {
+            const colors = ['#facc15', '#38bdf8', '#f472b6', '#34d399', '#ffffff'];
+            for (let i = 0; i < 36; i++) {
+                const a = (Math.PI * 2 * i) / 36;
+                const s = 2 + Math.random() * 5.5;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, alpha: 1, color: colors[i % colors.length], size: 2.5 + Math.random() * 3 });
+            }
+        }
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles = particles.filter(p => p.alpha > 0.02);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.09;
+                p.alpha -= 0.022;
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function () {
+            initBubbles();
+            initAvatars();
+            animate();
+        };
+    </script>
+</body>
+</html>
